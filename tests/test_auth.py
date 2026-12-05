@@ -12,7 +12,12 @@ def test_tc01_tc02_register_and_login_users(client, test_users, clock):
         login =  client.post("/auth/login", json=user)
         assert login.status_code == 200
         token = login.json()["access_token"]
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM],
+            options={"verify_exp": False},
+        )
         assert payload["sub"] == user["email"]
         assert payload["exp"] > clock().timestamp()
 

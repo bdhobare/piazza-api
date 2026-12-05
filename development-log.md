@@ -88,3 +88,8 @@
 - Add fixture to pass authenticated users to tests to be reused
 - Fixed models still using real clock instead controllable clock
 - Fixed bug in application.py to use passed in engine  in create_app instead gloabl engine and SessionLocal
+
+## Dec
+- Break down the tests into individual functions from one function
+- Update auth tests to use controllable clock
+- 
