@@ -12,12 +12,7 @@ engine = create_engine(
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-class _Base:
-    # Keep classic Column()/relationship() declarations with plain type hints.
-    __allow_unmapped__ = True
-
-Base = declarative_base(cls=_Base)
+Base = declarative_base()
 
 
 def get_db():

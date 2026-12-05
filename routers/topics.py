@@ -7,12 +7,13 @@ from sqlalchemy import select
 from datetime import datetime, timezone
 
 from security import get_current_user
+from utils import get_clock
 
 router = APIRouter()
 
 
 @router.get("/{topic}/most-active", response_model=list[schemas.PostResponse], status_code=200)
-def get_most_active_post(topic: str, _: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_most_active_post(topic: str, _: models.User = Depends(get_current_user), db: Session = Depends(get_db), clock = Depends(get_clock)):
     # Check if the topic exists
     topic_obj = db.scalar(
         select(models.Topic).where(models.Topic.name == topic)
@@ -20,7 +21,7 @@ def get_most_active_post(topic: str, _: models.User = Depends(get_current_user),
     if topic_obj is None:
         raise HTTPException(status_code=422, detail=f"Topic '{topic}' not found")
     
-    now_utc = datetime.now(timezone.utc)
+    now_utc = clock()
     post = db.scalars(
         select(models.Post)
         .join(models.PostTopics)
@@ -52,7 +53,7 @@ def get_most_active_post(topic: str, _: models.User = Depends(get_current_user),
             ),
             title=post.title,
             body=post.body,
-            topics=post.topics,
+            topics=set(post.topics),
             created_at=post.created_at,
             expires_at=post.expires_at,
             status=post.status,

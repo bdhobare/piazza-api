@@ -71,3 +71,15 @@
 - fix warnings in httpx by upgrading to httpx2
 - Added .vscode config to run tests from vscode console, see https://code.visualstudio.com/docs/python/testing
 - Added explicit 200 status code in login
+
+
+
+## Dec 4
+- Start posts tests, references: Lesson 3
+- Move common rules to rules.py for easy testability
+- Database for testing: https://sqlmodel.tiangolo.com/tutorial/fastapi/tests/
+- https://stackoverflow.com/a/75466912,  Retrieved 2026-12-04
+- Update Models to add Mapped to fix Pylance type mismatch warnings.
+- Rewrote Models using the declarative mapping to fix type mismatch warnings
+- Add TestClock and RealClock and refactor methods to use the clock parameters
+- 

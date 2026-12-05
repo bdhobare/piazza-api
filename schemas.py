@@ -1,6 +1,8 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, AwareDatetime, field_validator
-from datetime import datetime, timezone
+from datetime import datetime
 from enum import StrEnum
+
+import utils
 
 
 class UserCreate(BaseModel):
@@ -64,7 +66,7 @@ class PostCreate(BaseModel):
     @classmethod
     def expires_at_must_be_future(cls, value: datetime) -> datetime:
         # Checked per request (not at import time), so the comparison uses the current time.
-        if value <= datetime.now(timezone.utc):
+        if value <= utils.get_clock()():
             raise ValueError("expires_at must be in the future")
         return value
 
