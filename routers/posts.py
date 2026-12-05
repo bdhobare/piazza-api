@@ -5,6 +5,7 @@ from datetime import timezone
 
 import models
 import schemas
+import rules
 from utils import get_clock
 from security import get_current_user
 from database import get_db
@@ -230,7 +231,7 @@ def put_reaction(
     if post.status == schemas.PostStatus.Expired:
         raise HTTPException(status_code=409, detail="Post is expired.")
     # Determine if post is expired based on the current timestamp
-    if clock() >= post.expires_at:
+    if rules.is_expired(post.expires_at, clock()):
         post.status = schemas.PostStatus.Expired
         db.commit()
         raise HTTPException(status_code=409, detail="Post is expired.")
@@ -249,52 +250,42 @@ def put_reaction(
         .first()
     )
 
-    # If the user has not reacted yet, we need to create a new reaction and update the counts accordingly
-    if existing_reaction is None:
-        new_reaction = models.Reaction(
-            author_id=current_user.id, post_id=post_id, reaction=request.value
-        )
-        db.add(new_reaction)
-        # Update the counts based on the new reaction
-        if request.value == schemas.Reaction.Like:
-            post.like_count += 1
-        else:
-            post.dislike_count += 1
-        db.commit()
-        return schemas.ReactionResponse(
-            post_id=post_id,
-            likes=post.like_count,
-            dislikes=post.dislike_count,
-            updated_at=new_reaction.updated_at,
-        )
-
-    if existing_reaction.reaction == request.value:
-        # user is trying to set the same reaction, return the existing reaction
+    previous_reaction = (
+        existing_reaction.reaction if existing_reaction is not None else None
+    )
+    transition = rules.transition_reaction(
+        post.like_count,
+        post.dislike_count,
+        previous_reaction,
+        request.value.value,
+    )
+    if existing_reaction is not None and not transition.changed:
         return schemas.ReactionResponse(
             post_id=post_id,
             likes=post.like_count,
             dislikes=post.dislike_count,
             updated_at=existing_reaction.updated_at,
         )
-    # User is changing their reaction, we need to update the counts accordingly
-    if existing_reaction.reaction == schemas.Reaction.Like:
-        post.like_count -= 1
+
+    post.like_count = transition.likes
+    post.dislike_count = transition.dislikes
+
+    if existing_reaction is None:
+        reaction = models.Reaction(
+            author_id=current_user.id, post_id=post_id, reaction=request.value
+        )
+        db.add(reaction)
     else:
-        post.dislike_count -= 1
-    # Update the existing reaction to the new value
-    existing_reaction.reaction = request.value
-    existing_reaction.updated_at = clock()
-    # Update the counts based on the new reaction
-    if request.value == schemas.Reaction.Like:
-        post.like_count += 1
-    else:
-        post.dislike_count += 1
+        existing_reaction.reaction = request.value
+        existing_reaction.updated_at = clock()
+        reaction = existing_reaction
+
     db.commit()
     return schemas.ReactionResponse(
         post_id=post_id,
         likes=post.like_count,
         dislikes=post.dislike_count,
-        updated_at=existing_reaction.updated_at,
+        updated_at=reaction.updated_at,
     )
 
 
@@ -319,7 +310,7 @@ def post_comment(
     if post.status == schemas.PostStatus.Expired:
         raise HTTPException(status_code=409, detail="Post is expired.")
     # Determine if post is expired based on the current timestamp
-    if clock() >= post.expires_at:
+    if rules.is_expired(post.expires_at, clock()):
         post.status = schemas.PostStatus.Expired
         db.commit()
         raise HTTPException(status_code=409, detail="Post is expired.")

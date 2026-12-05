@@ -89,7 +89,10 @@
 - Fixed models still using real clock instead controllable clock
 - Fixed bug in application.py to use passed in engine  in create_app instead gloabl engine and SessionLocal
 
-## Dec
+## Dec 5
 - Break down the tests into individual functions from one function
 - Update auth tests to use controllable clock
-- 
+- Add rules.py for pure logic functions
+- Update posts to use rules functions
+- Move the reaction transition logic to rules.py and test it independently.
+- Adda a new test for repeated and switched reactions.

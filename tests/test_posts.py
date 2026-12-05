@@ -92,6 +92,48 @@ def test_tc08_to_tc11_reactions_and_reject_own_reaction(client, clock, access_to
     assert response.status_code == 403
 
 
+def test_repeated_and_switched_reactions(client, clock, access_tokens):
+    post = create_post(
+        client,
+        access_tokens["Mary"],
+        clock,
+        "Mary post",
+        topic=["Tech"],
+        expires_in=30,
+    ).json()
+
+    first_reaction = client.put(
+        f"/posts/{post['id']}/reaction",
+        json={"value": "like"},
+        headers=access_tokens["Nick"],
+    )
+    assert first_reaction.status_code == 200
+    original_updated_at = first_reaction.json()["updated_at"]
+    assert first_reaction.json()["likes"] == 1
+    assert first_reaction.json()["dislikes"] == 0
+
+    clock.advance(minutes=1)
+    repeated_reaction = client.put(
+        f"/posts/{post['id']}/reaction",
+        json={"value": "like"},
+        headers=access_tokens["Nick"],
+    )
+    assert repeated_reaction.status_code == 200
+    assert repeated_reaction.json()["updated_at"] == original_updated_at
+    assert repeated_reaction.json()["likes"] == 1
+    assert repeated_reaction.json()["dislikes"] == 0
+
+    switched_reaction = client.put(
+        f"/posts/{post['id']}/reaction",
+        json={"value": "dislike"},
+        headers=access_tokens["Nick"],
+    )
+    assert switched_reaction.status_code == 200
+    assert switched_reaction.json()["updated_at"] != original_updated_at
+    assert switched_reaction.json()["likes"] == 0
+    assert switched_reaction.json()["dislikes"] == 1
+
+
 def test_tc12_tc13_comments_are_returned_with_post(client, clock, access_tokens):
     mary_post = create_post(
         client,
@@ -199,7 +241,9 @@ def test_tc19_expired_topic_filter_returns_empty_list(client, access_tokens):
     assert result.json() == []
 
 
-def test_tc20_most_active_topic_post_ignores_expired_posts(client, clock, access_tokens):
+def test_tc20_most_active_topic_post_ignores_expired_posts(
+    client, clock, access_tokens
+):
     mary_post = create_post(
         client,
         access_tokens["Mary"],
