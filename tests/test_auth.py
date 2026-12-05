@@ -28,7 +28,7 @@ def test_tc03_no_token_rejected(client, clock):
         'title': 'test post',
         'body': 'test body',
         'topics': ['Tech'],
-        'expires_at': clock.advance(minutes=10)
+        'expires_at': (clock() + timedelta(minutes=10)).timestamp()
     }
     assert client.post("/posts", json=test_post).status_code == 401
 
