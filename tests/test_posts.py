@@ -341,3 +341,125 @@ def test_live_post_expiry_serialization_is_timezone_aware(client, clock, access_
     for post in live_posts.json():
         expiry = datetime.fromisoformat(post["expires_at"].replace("Z", "+00:00"))
         assert expiry > clock()
+
+
+def test_invalid_post_past_expiry(client, clock, access_tokens):
+    response = create_post(
+        client,
+        access_tokens["Olga"],
+        clock,
+        f"Invalid expiry time",
+        topic=["Tech"],
+        expires_in=-1,
+    )
+    assert response.status_code == 422
+    assert "expires_at must be in the future" in response.json()["detail"][0]["msg"]
+
+
+def test_missing_post_try_comment(client, clock, access_tokens):
+    response = create_post(
+        client,
+        access_tokens["Olga"],
+        clock,
+        f"Test body",
+        topic=["Sport"],
+        expires_in=5,
+    )
+    assert response.status_code == 201
+    response = client.post(
+        f"/posts/12345/comments",
+        json={"body": "Olga comment no post"},
+        headers=access_tokens["Olga"],
+    )
+    assert response.status_code == 404
+
+
+def test_empty_comment_rejects(client, clock, access_tokens):
+    response = create_post(
+        client,
+        access_tokens["Nestor"],
+        clock,
+        f"Test body",
+        topic=["Health"],
+        expires_in=2,
+    )
+    assert response.status_code == 201
+    response = client.post(
+        f"/posts/{response.json()['id']}/comments",
+        json={"body": ""},
+        headers=access_tokens["Olga"],
+    )
+    assert response.status_code == 422
+    assert "should have at least 3 characters" in response.json()["detail"][0]["msg"]
+
+
+def test_multitopic_posts(client, clock, access_tokens):
+    """
+    Create two posts in two categories and filter posts by both topics
+    """
+    assert (
+        create_post(
+            client,
+            access_tokens["Nick"],
+            clock,
+            f"Test body",
+            topic=["Health", "Sport"],
+            expires_in=3,
+        ).status_code
+        == 201
+    )
+
+    assert (
+        create_post(
+            client,
+            access_tokens["Mary"],
+            clock,
+            f"Test body",
+            topic=["Tech", "Sport"],
+            expires_in=3,
+        ).status_code
+        == 201
+    )
+
+    posts = client.get("/posts?topic=Sport", headers=access_tokens["Olga"])
+    assert posts.status_code == 200
+    assert len(posts.json()) == 2
+
+def test_ranking_tie_returns_lowest_id(client, clock, access_tokens):
+    posts = []
+    for name in ["Olga", "Nick", "Mary"]:
+        response = create_post(
+            client,
+            access_tokens[name],
+            clock,
+            f"{name} post",
+            topic=["Tech"],
+            expires_in=30,
+        )
+        assert response.status_code == 201
+        posts.append(response.json())
+
+    assert len({post["created_at"] for post in posts}) == 1
+
+    for post in posts:
+        response = client.put(
+            f"/posts/{post['id']}/reaction",
+            json={"value": "like"},
+            headers=access_tokens["Nestor"],
+        )
+        assert response.status_code == 200
+
+    live_posts = client.get(
+        "/posts?topic=Tech&status=Live", headers=access_tokens["Olga"]
+    )
+    assert live_posts.status_code == 200
+    assert len(live_posts.json()) == 3
+    assert all(post["like_count"] == 1 for post in live_posts.json())
+    assert all(post["dislike_count"] == 0 for post in live_posts.json())
+
+    most_active = client.get(
+        "/topics/Tech/most-active", headers=access_tokens["Olga"]
+    )
+    assert most_active.status_code == 200
+    assert len(most_active.json()) == 1
+    assert most_active.json()[0]["id"] == min(post["id"] for post in posts)

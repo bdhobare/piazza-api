@@ -95,4 +95,16 @@
 - Add rules.py for pure logic functions
 - Update posts to use rules functions
 - Move the reaction transition logic to rules.py and test it independently.
-- Adda a new test for repeated and switched reactions.
+- Add a new test for repeated and switched reactions.
+
+
+## Dec 5
+- Add extra missing tests from the assignment:
+    - incorrect login
+    - duplicate and incorrect registration
+    - invalid and expired token
+    - invalid post past expiry
+    - missing post try comment
+    - empty comment rejects
+    - multitopic posts
+    - ranking ties returns lowest id
