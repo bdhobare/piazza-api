@@ -82,4 +82,9 @@
 - Update Models to add Mapped to fix Pylance type mismatch warnings.
 - Rewrote Models using the declarative mapping to fix type mismatch warnings
 - Add TestClock and RealClock and refactor methods to use the clock parameters
-- 
+
+## Dec 5
+- Continue work on TC04+
+- Add fixture to pass authenticated users to tests to be reused
+- Fixed models still using real clock instead controllable clock
+- Fixed bug in application.py to use passed in engine  in create_app instead gloabl engine and SessionLocal

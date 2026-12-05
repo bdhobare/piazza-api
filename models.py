@@ -5,11 +5,12 @@ from datetime import datetime
 
 from database import Base
 import schemas
-from utils import AwareDateTime, get_clock
+import utils
+from utils import AwareDateTime
 
 
 def utc_now():
-    return get_clock()
+    return utils.get_clock()()
 
 
 class User(Base):

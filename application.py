@@ -1,29 +1,25 @@
 from fastapi import FastAPI
-from sqlalchemy.orm import Session
 from contextlib import asynccontextmanager
+from sqlalchemy.orm import sessionmaker
 
 import models
-from database import engine, SessionLocal
+from database import engine
 from routers import auth, posts, topics
 from seed import seed_topics
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-  '''
-  Seeds the database with the topics during application startup
-  '''
-  models.Base.metadata.create_all(bind=engine)
-  with SessionLocal() as db:
-    seed_topics(db)
-  yield
-  engine.dispose()
-
-
-app = FastAPI(lifespan=lifespan)
-
 def create_app(db_engine=engine):
-    models.Base.metadata.create_all(bind=db_engine)
+    sessions = sessionmaker(bind=db_engine)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        """Seed the configured database with default topics on startup."""
+        models.Base.metadata.create_all(bind=db_engine)
+        with sessions() as db:
+            seed_topics(db)
+        yield
+        db_engine.dispose()
+
     app = FastAPI(lifespan=lifespan)
     app.include_router(auth.router, prefix="/auth")
     app.include_router(posts.router, prefix="/posts")
@@ -35,3 +31,6 @@ def create_app(db_engine=engine):
         return {"message": "Piazza API Healthy"}
 
     return app
+
+
+app = create_app()

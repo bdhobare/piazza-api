@@ -12,15 +12,18 @@ from sqlalchemy.orm import sessionmaker
 from application import create_app
 from database import get_db
 from datetime import datetime, timedelta, timezone
+import utils
+from utils import get_clock
 
 
 @pytest.fixture
-def app_factory(tmp_path):
+def app_factory(tmp_path, clock, monkeypatch):
     # Each test receives a different temporary directory and database.
     engine = create_engine(
         f"sqlite:///{tmp_path / 'piazza_test.db'}",
         connect_args={"check_same_thread": False},
     )
+    monkeypatch.setattr(utils, "get_clock", lambda: clock)
     sessions = sessionmaker(bind=engine)
     apps = []
 
@@ -32,7 +35,7 @@ def app_factory(tmp_path):
                 yield session
 
         app.dependency_overrides[get_db] = override_db
-        app.dependency_overrides[clock] = clock
+        app.dependency_overrides[get_clock] = lambda: clock
         apps.append(app)
         return app
 
@@ -72,3 +75,31 @@ class TestClock:
 @pytest.fixture
 def clock():
     return TestClock(datetime(2026, 12, 4, 9, 0, 0, tzinfo=timezone.utc))
+
+@pytest.fixture
+def register_login_user(client):
+    """
+    Registers test users and logs them in so that we don't have to repeat this logic in all tests.
+    """
+    def wrapper(name: str, email: str, password: str) -> dict[str, str]:
+        registration = client.post("/auth/register", json={
+            "name": name,
+            "email": email,
+            "password": password
+        })
+        assert registration.status_code == 201
+        login = client.post("/auth/login", json={
+            "email": email,
+            "password": password
+        })
+        assert login.status_code == 200
+        token = login.json()["access_token"]
+        return {"Authorization": f"Bearer {token}"}
+    return wrapper
+
+@pytest.fixture
+def access_tokens(register_login_user, test_users) -> dict[str, dict[str, str]]:
+    return {
+        name: register_login_user(**user)
+        for name, user in test_users.items()
+    }
