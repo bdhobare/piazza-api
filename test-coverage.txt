@@ -1,0 +1,36 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.15.2, pytest-9.1.1, pluggy-1.7.0
+plugins: cov-7.1.0, metadata-3.1.1, html-4.2.0, anyio-4.16.0
+collected 27 items
+
+tests/test_app.py .                                                      [  3%]
+tests/test_auth.py ......                                                [ 25%]
+tests/test_posts.py ..............                                       [ 77%]
+tests/test_rules.py ......                                               [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.15.2-final-0 _______________
+
+Name                  Stmts   Miss  Cover
+-----------------------------------------
+application.py           26      1    96%
+database.py              13      4    69%
+models.py                65      0   100%
+routers/__init__.py       0      0   100%
+routers/auth.py          32      4    88%
+routers/posts.py        110     17    85%
+routers/topics.py        22      1    95%
+rules.py                 17      0   100%
+schemas.py               40      0   100%
+security.py              46      3    93%
+seed.py                  17      3    82%
+tests/__init__.py         0      0   100%
+tests/conftest.py        61      0   100%
+tests/test_app.py        17      0   100%
+tests/test_auth.py       42      0   100%
+tests/test_posts.py     168      0   100%
+tests/test_rules.py      11      0   100%
+utils.py                 21      5    76%
+-----------------------------------------
+TOTAL                   708     38    95%
+============================== 27 passed in 3.22s ==============================
