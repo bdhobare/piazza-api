@@ -114,3 +114,18 @@
 - Move database to mounted volume outside container
 - Fix errors in models caused by forward referencing without the types being quoted, see https://docs.sqlalchemy.org/en/21/orm/basic_relationships.html#declarative-vs-imperative-forms
 - Updated README
+
+
+### Dec 6
+- Test Kubernetes manifests and test it locally with minikube and kind(https://kind.sigs.k8s.io/)
+- References: Lesson 7
+- Add recreate strategy, ref: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy
+- Add a PersistentVolume and PVC as documented: https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/
+- Add volumes and volume mounts to the deployment
+- Load JWT_SECRET from a kubernetes secret, created with
+```
+kubectl create secret generic jwt-secret \
+    --from-literal=value=$JWT_SECRET
+```
+- Create database url configmap and load it as environement variable in the deployment
+- Move PVC from hostPath to GKE-managed.

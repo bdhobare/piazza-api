@@ -91,5 +91,17 @@ docker login
 docker image push $DOCKER_USER_NAME/piazza-api:0.1
 ```
 
-## Running it in kubernetes
-TODO
+## Running it in Kubernetes
+Create JWT_SECRET secret in k8s
+```
+kubectl create secret generic jwt-secret --from-literal=value=$JWT_SECRET --dry-run=client -o yaml | kubectl apply -f -
+```
+Create database url configmap
+```
+kubectl create configmap piazza-api --from-literal=DATABASE_URL=sqlite:////data/piazza.db --dry-run=client -o yaml | kubectl apply -f -
+```
+Apply the persistent disk claim and API resources:
+```
+kubectl apply -f k8s/pvc.yaml
+kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
+```
