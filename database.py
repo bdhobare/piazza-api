@@ -1,10 +1,10 @@
 from pathlib import Path
+import os
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-DATABASE_PATH = Path(__file__).resolve().parent / "piazza.db" # TODO, move this to volume
-DATABASE_URL = f"sqlite:///{DATABASE_PATH}"
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./piazza.db")
 
 engine = create_engine(
     DATABASE_URL,

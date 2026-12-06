@@ -108,3 +108,9 @@
     - empty comment rejects
     - multitopic posts
     - ranking ties returns lowest id
+
+## Dec 6
+- Added the Dockerfile and tested it locally, references Class 6
+- Move database to mounted volume outside container
+- Fix errors in models caused by forward referencing without the types being quoted, see https://docs.sqlalchemy.org/en/21/orm/basic_relationships.html#declarative-vs-imperative-forms
+- Updated README

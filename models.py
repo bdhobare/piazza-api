@@ -22,15 +22,15 @@ class User(Base):
     hashed_password = mapped_column(String, nullable=False)
 
     posts: Mapped[list["Post"]] = relationship(back_populates="author")
-    comments: Mapped[list[Comment]] = relationship(back_populates="author")
-    reactions: Mapped[list[Reaction]] = relationship(back_populates="author")
+    comments: Mapped[list["Comment"]] = relationship(back_populates="author")
+    reactions: Mapped[list["Reaction"]] = relationship(back_populates="author")
 
 class Topic(Base):
     __tablename__ = "topics"
     id = mapped_column(Integer, primary_key=True, autoincrement=True)
     name = mapped_column(String, nullable=False, unique=True)
 
-    post_topics: Mapped[list[PostTopics]] = relationship(back_populates="topic")
+    post_topics: Mapped[list["PostTopics"]] = relationship(back_populates="topic")
 
 class Post(Base):
     __tablename__ = "posts"
@@ -45,9 +45,9 @@ class Post(Base):
     expires_at: Mapped[datetime] = mapped_column(AwareDateTime, nullable=False)
 
     author: Mapped[User] = relationship(back_populates="posts")
-    comments: Mapped[list[Comment]] = relationship(back_populates="post")
-    reactions: Mapped[list[Reaction]] = relationship(back_populates="post")
-    post_topics: Mapped[list[PostTopics]] = relationship(back_populates="post")
+    comments: Mapped[list["Comment"]] = relationship(back_populates="post")
+    reactions: Mapped[list["Reaction"]] = relationship(back_populates="post")
+    post_topics: Mapped[list["PostTopics"]] = relationship(back_populates="post")
 
     @property
     def topics(self) -> list[str]:

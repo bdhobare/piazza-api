@@ -64,7 +64,7 @@ python -m pytest
 ```
 export DOCKER_USER_NAME=<YOUR_DOCKER_USERNAME>
 
-docker build --tag $DOCKER_USER_NAME/piazza-api:latest .
+docker build --no-cache --progress=plain -t $DOCKER_USER_NAME/piazza-api:0.1 .
 ```
 2. Run the image as a container.
 ```
@@ -72,7 +72,7 @@ docker volume create piazza-api-data
 docker run -d --name piazza-api -p 80:8000 \
     --env-file .env \
     --mount type=volume,source=piazza-api-data,target=/data \
-    $DOCKER_USER_NAME/piazza-api:latest
+    $DOCKER_USER_NAME/piazza-api:0.1
 ```
 3. Open FastAPI docs.
 
@@ -88,7 +88,7 @@ docker volume rm piazza-api-data
 5. Publish image to Docker Hub.
 ```
 docker login
-docker push $DOCKER_USER_NAME/piazza-api
+docker image push $DOCKER_USER_NAME/piazza-api:0.1
 ```
 
 ## Running it in kubernetes

@@ -13,3 +13,4 @@ __pycache__/
 *.sqlite3-*
 data/
 .pytest_cache/
+*.pem
